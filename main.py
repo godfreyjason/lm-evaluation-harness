@@ -14,6 +14,7 @@ def parse_args():
     parser.add_argument('--provide_description', action="store_true")
     parser.add_argument('--num_fewshot', type=int, default=1)
     parser.add_argument('--seed', type=int, default=1234)
+    parser.add_argument('--output_path', default=None)
     return parser.parse_args()
 
 
@@ -27,10 +28,7 @@ def main():
         task_names = tasks.ALL_TASKS
     else:
         task_names = args.tasks.split(",")
-    task_dict = {
-        task_name: tasks.get_task(task_name)()
-        for task_name in task_names
-    }
+    task_dict = tasks.get_task_dict(task_names)
     results = {}
     for task_name, task in task_dict.items():
         if not task.has_validation_docs():
@@ -42,7 +40,12 @@ def main():
             num_fewshot=args.num_fewshot,
         )
         results[task_name] = result
-    print(json.dumps(results, indent=2))
+
+    dumped = json.dumps(results, indent=2)
+    print(dumped)
+    if args.output_path:
+        with open(args.output_path, "w") as f:
+            f.write(dumped)
 
 
 if __name__ == "__main__":
